@@ -11,18 +11,31 @@ Aplicação web interativa desenvolvida em **Python + Streamlit** para a discipl
 
 ## Vídeo de Apresentação
 
-- **Link do vídeo:** `[Inserir link após a gravação]`
+- **Link do vídeo:** [Assistir no YouTube](https://youtu.be/meVgAidr9ok)
 
 ## Funcionalidades da Interface Web (Streamlit)
 
-A aplicação (`app.py`) consome diretamente o núcleo de grafos em `src/` e organiza a navegação em quatro abas:
+A aplicação (`app.py`) consome diretamente o núcleo de grafos em `src/` e organiza a navegação em quatro abas, além de exibir continuamente na barra lateral o **Status do Currículo** (validando a ausência de ciclos e de códigos desconhecidos nos arquivos CSV):
 
-1. **Planejamento:** a partir das disciplinas marcadas como já cursadas na barra lateral, exibe métricas rápidas (cursadas, liberadas agora, faltantes e semestres mínimos), lista todas as matérias liberadas para o próximo período e monta o plano no número mínimo de semestres.
-2. **Explorar Disciplina:** permite escolher qualquer componente da matriz para consultar, agrupados por distância (nível), todos os seus **pré-requisitos** (grafo reverso via BFS) e tudo o que ela **destrava** (grafo original via BFS).
-3. **Grafo Visual:** renderiza o fluxograma de pré-requisitos em Graphviz (`digraph`, layout da esquerda para a direita), colorindo automaticamente cada disciplina por status (**cursada**, **liberada agora**, **bloqueada** e **em destaque**), tanto na visão da grade completa quanto no modo focado em uma disciplina específica.
-4. **Ordem Topológica & Componentes:** exibe uma ordem válida completa de integralização do curso (via DFS) e os blocos independentes de disciplinas (componentes fracamente conexos).
+### 1. Planejamento
+A partir das disciplinas marcadas como já cursadas na barra lateral, exibe métricas rápidas (cursadas, liberadas agora, faltantes e semestres mínimos), lista todas as matérias liberadas para o próximo período e monta o plano no número mínimo de semestres.
 
-Além disso, a barra lateral exibe continuamente o **Status do Currículo**, validando a ausência de ciclos e de códigos desconhecidos nos arquivos CSV.
+![Tela de Planejamento](assets/planejamento.png)
+
+### 2. Explorar Disciplina
+Permite escolher qualquer componente da matriz para consultar, agrupados por distância (nível), todos os seus **pré-requisitos** (grafo reverso via BFS) e tudo o que ela **destrava** (grafo original via BFS).
+
+![Tela de Explorar Disciplina](assets/explorar.png)
+
+### 3. Grafo Visual
+Renderiza o fluxograma de pré-requisitos em Graphviz (`digraph`, layout da esquerda para a direita), colorindo automaticamente cada disciplina por status (**cursada**, **liberada agora**, **bloqueada** e **em destaque**), tanto na visão da grade completa quanto no modo focado em uma disciplina específica.
+
+![Tela de Grafo Visual](assets/grafo_visual.png)
+
+### 4. Ordem Topológica & Componentes
+Exibe uma ordem válida completa de integralização do curso (via DFS) e os blocos independentes de disciplinas (componentes fracamente conexos).
+
+![Tela de Ordem Topológica e Componentes](assets/ordem_componentes.png)
 
 ## Fonte dos Dados Curriculares
 
@@ -75,6 +88,8 @@ A suíte possui **35 testes** cobrindo casos de borda (grafo vazio, laços, cicl
 python3 -m pytest -v
 ```
 
+![Execução dos Testes Automatizados](assets/testes.png)
+
 ## Experimento de Apoio: Lista vs. Matriz de Adjacência
 
 Para justificar empiricamente o uso de lista de adjacência em grafos esparsos (como currículos universitários), o script `benchmark/benchmark.py` compara a construção, BFS e DFS iterativas em DAGs esparsos sintéticos (grau médio $= 3$, seed $= 42$, mediana de 5 repetições, tempos em milissegundos):
@@ -83,11 +98,13 @@ Para justificar empiricamente o uso de lista de adjacência em grafos esparsos (
 python3 benchmark/benchmark.py
 ```
 
+![Execução do Benchmark no Terminal](assets/benchmark.png)
+
 | $n$ (vértices) | Const. Lista (ms) | Const. Matriz (ms) | BFS Lista (ms) | BFS Matriz (ms) | DFS Lista (ms) | DFS Matriz (ms) |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 200 | 0.136 | 0.171 | 0.039 | 1.151 | 0.175 | 4.421 |
-| 500 | 0.679 | 0.606 | 0.015 | 0.545 | 0.480 | 31.480 |
-| 1000 | 1.096 | 1.667 | 0.057 | 9.859 | 1.005 | 128.847 |
-| 2000 | 4.359 | 12.832 | 0.332 | 62.150 | 2.112 | 489.334 |
+| 200 | 0.182 | 0.355 | 0.039 | 1.531 | 0.181 | 7.147 |
+| 500 | 0.568 | 1.069 | 0.016 | 1.009 | 0.845 | 45.919 |
+| 1000 | 1.592 | 2.861 | 0.106 | 16.602 | 2.133 | 141.872 |
+| 2000 | 2.527 | 8.617 | 0.176 | 69.873 | 1.872 | 625.387 |
 
-Os resultados confirmam o comportamento teórico esperado: na lista de adjacência, BFS e DFS escalam linearmente com $O(V + E)$, enquanto na matriz de adjacência o custo quadrático $O(V^2)$ domina rapidamente (em $n = 2000$, a DFS na lista é mais de 230x mais rápida que na matriz).
+Os resultados confirmam o comportamento teórico esperado: na lista de adjacência, BFS e DFS escalam linearmente com $O(V + E)$, enquanto na matriz de adjacência o custo quadrático $O(V^2)$ domina rapidamente (em $n = 2000$, a DFS na lista é mais de 330x mais rápida que na matriz).
